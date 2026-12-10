@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Plant Disease Detection</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f7f2;
+            color: #26352a;
+            min-height: 100vh;
+        }
+
+
+        /* =========================
+           NAVIGATION
+        ========================= */
+
+        nav {
+            background: #234b2d;
+            padding: 17px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        nav .logo {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        nav .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        nav button:hover {
+            text-decoration: underline;
+        }
+
+        nav button.active {
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        header {
+            background: #315c3a;
+            color: white;
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+        header h1 {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        header p {
+            font-size: 17px;
+        }
+
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .container {
+            max-width: 950px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+
+        /* =========================
+           PAGE SWITCHING
+        ========================= */
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+
+        /* =========================
+           CARDS
+        ========================= */
+
+        .card {
+            background: white;
+            padding: 38px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .card h2 {
+            color: #315c3a;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+
+        /* =========================
+           UPLOAD
+        ========================= */
+
+        .upload-area {
+            border: 2px dashed #82a889;
+            border-radius: 14px;
+            padding: 30px;
+            margin-bottom: 20px;
+            background: #f8fbf7;
+        }
+
+        input[type="file"] {
+            margin: 10px;
+        }
+
+        #preview {
+            display: none;
+            max-width: 300px;
+            max-height: 250px;
+            margin: 20px auto;
+            border-radius: 12px;
+        }
+
+
+        /* =========================
+           BUTTONS
+        ========================= */
+
+        .action-button {
+            background: #315c3a;
+            color: white;
+            border: none;
+            padding: 13px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .action-button:hover {
+            background: #24482d;
+        }
+
+        .reset-button {
+            background: #777;
+            margin-left: 10px;
+        }
+
+        .reset-button:hover {
+            background: #555;
+        }
+
+
+        /* =========================
+           RESULT
+        ========================= */
+
+        #result {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .result-card {
+            background: #f1f7f1;
+            border-left: 5px solid #315c3a;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .result-card h3 {
+            color: #315c3a;
+            margin-bottom: 18px;
+            font-size: 22px;
+        }
+
+        .result-card p {
+            margin: 12px 0;
+            line-height: 1.6;
+        }
+
+
+        /* =========================
+           CONFIDENCE
+        ========================= */
+
+        .confidence-text {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 12px;
+            background: #dce8dd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: #315c3a;
+            border-radius: 10px;
+        }
+
+
+        /* =========================
+           INFORMATION CARDS
+        ========================= */
+
+        .info-card {
+            background: white;
+            padding: 38px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-card h2 {
+            color: #315c3a;
+            margin-bottom: 18px;
+        }
+
+        .info-card>p {
+            line-height: 1.7;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+
+        /* =========================
+           HOME - HOW IT WORKS
+        ========================= */
+
+        .home-how {
+            margin-top: 30px;
+        }
+
+        .home-steps {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .home-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            background: #f3f7f2;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .home-step span {
+            background: #315c3a;
+            color: white;
+            min-width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .home-step h3 {
+            color: #315c3a;
+            margin-bottom: 6px;
+        }
+
+        .home-step p {
+            color: #555;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           DISEASE GRID
+        ========================= */
+
+        .disease-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .disease-box {
+            background: #f3f7f2;
+            border-left: 4px solid #315c3a;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .disease-box h3 {
+            color: #315c3a;
+            font-size: 17px;
+            margin-bottom: 7px;
+        }
+
+        .disease-box p {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+
+        /* =========================
+           TECHNOLOGY GRID
+        ========================= */
+
+        .technology-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .technology-box {
+            background: #f3f7f2;
+            padding: 22px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .technology-box h3 {
+            color: #315c3a;
+            margin-bottom: 8px;
+            font-size: 17px;
+        }
+
+        .technology-box p {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+
+        /* =========================
+           HOW IT WORKS PAGE
+        ========================= */
+
+        .steps {
+            margin-top: 20px;
+        }
+
+        .step {
+            background: #f3f7f2;
+            border-left: 4px solid #315c3a;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+        }
+
+        .step h3 {
+            color: #315c3a;
+            margin-bottom: 7px;
+        }
+
+        .step p {
+            color: #555;
+            line-height: 1.5;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            text-align: center;
+            color: #777;
+            padding: 30px;
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 700px) {
+
+            nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav .nav-links {
+                gap: 12px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav button {
+                font-size: 13px;
+            }
+
+            header h1 {
+                font-size: 30px;
+            }
+
+            .card,
+            .info-card {
+                padding: 25px;
+            }
+
+            .disease-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .technology-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .home-steps {
+                grid-template-columns: 1fr;
+            }
+
+            .action-button {
+                margin-top: 5px;
+            }
+
+            .reset-button {
+                margin-left: 5px;
+            }
+
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+     NAVIGATION
+========================= -->
+
+    <nav>
+
+        <div class="logo">
+            Plant Disease Detection
+        </div>
+
+        <div class="nav-links">
+
+            <button class="nav-button active" onclick="showPage('home', this)">
+                Home
+            </button>
+
+            <button class="nav-button" onclick="showPage('about', this)">
+                About
+            </button>
+
+            <button class="nav-button" onclick="showPage('diseases', this)">
+                Diseases
+            </button>
+
+            <button class="nav-button" onclick="showPage('technology', this)">
+                Technology
+            </button>
+
+            <button class="nav-button" onclick="showPage('how', this)">
+                How It Works
+            </button>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =========================
+     HEADER
+========================= -->
+
+    <header>
+
+        <h1>Plant Disease Detection</h1>
+
+        <p>
+            AI-Based Plant Leaf Disease Identification System
+        </p>
+
+    </header>
+
+
+    <!-- =========================
+     MAIN CONTENT
+========================= -->
+
+    <div class="container">
+
+
+        <!-- =========================
+         HOME PAGE
+    ========================= -->
+
+        <section id="home" class="page active">
+
+
+            <!-- Detection Card -->
+
+            <div class="card">
+
+                <h2>Detect Plant Disease</h2>
+
+                <p class="description">
+
+                    Upload an image of a plant leaf and let the trained
+                    machine learning model identify the possible disease.
+
+                </p>
+
+
+                <div class="upload-area">
+
+                    <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+
+                    <img id="preview" alt="Leaf Preview">
+
+                </div>
+
+
+                <button class="action-button" onclick="detectDisease()">
+                    Detect Disease
+                </button>
+
+
+                <button class="action-button reset-button" onclick="resetDetection()">
+                    New Image
+                </button>
+
+
+                <div id="result"></div>
+
+            </div>
+
+
+            <!-- How It Works on Home -->
+
+            <div class="info-card home-how">
+
+                <h2>How It Works</h2>
+
+                <p>
+
+                    Our system uses Artificial Intelligence and a trained
+                    Convolutional Neural Network (CNN) to analyze plant
+                    leaf images.
+
+                </p>
+
+
+                <div class="home-steps">
+
+
+                    <div class="home-step">
+
+                        <span>1</span>
+
+                        <div>
+
+                            <h3>Upload Image</h3>
+
+                            <p>
+                                Upload a clear image of the plant leaf.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="home-step">
+
+                        <span>2</span>
+
+                        <div>
+
+                            <h3>AI Analysis</h3>
+
+                            <p>
+                                The CNN model analyzes the uploaded
+                                leaf image.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="home-step">
+
+                        <span>3</span>
+
+                        <div>
+
+                            <h3>Disease Detection</h3>
+
+                            <p>
+                                The system identifies the most likely
+                                disease.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="home-step">
+
+                        <span>4</span>
+
+                        <div>
+
+                            <h3>Get Results</h3>
+
+                            <p>
+                                View the disease, confidence, symptoms,
+                                prevention and treatment information.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+         ABOUT PAGE
+    ========================= -->
+
+        <section id="about" class="page">
+
+            <div class="info-card">
+
+                <h2>About the Project</h2>
+
+                <p>
+
+                    Plant Disease Detection is an AI-based web application
+                    designed to identify common plant diseases from plant
+                    leaf images.
+
+                </p>
+
+                <p>
+
+                    The system uses a Convolutional Neural Network (CNN)
+                    trained on plant leaf images to classify the uploaded
+                    image.
+
+                </p>
+
+                <p>
+
+                    After prediction, the system provides the disease name,
+                    confidence level, symptoms, prevention methods and
+                    basic treatment information.
+
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+         DISEASES PAGE
+    ========================= -->
+
+        <section id="diseases" class="page">
+
+            <div class="info-card">
+
+                <h2>Supported Diseases</h2>
+
+                <p>
+
+                    The current trained model can identify six selected
+                    plant leaf conditions.
+
+                </p>
+
+
+                <div class="disease-grid">
+
+
+                    <div class="disease-box">
+
+                        <h3>
+                            Pepper Bell Bacterial Spot
+                        </h3>
+
+                        <p>
+                            Bacterial disease affecting pepper leaves.
+                        </p>
+
+                    </div>
+
+
+                    <div class="disease-box">
+
+                        <h3>
+                            Pepper Bell Healthy
+                        </h3>
+
+                        <p>
+                            Identifies healthy pepper leaves.
+                        </p>
+
+                    </div>
+
+
+                    <div class="disease-box">
+
+                        <h3>
+                            Potato Early Blight
+                        </h3>
+
+                        <p>
+                            Fungal disease commonly affecting potato leaves.
+                        </p>
+
+                    </div>
+
+
+                    <div class="disease-box">
+
+                        <h3>
+                            Potato Late Blight
+                        </h3>
+
+                        <p>
+                            Serious disease affecting potato leaves and stems.
+                        </p>
+
+                    </div>
+
+
+                    <div class="disease-box">
+
+                        <h3>
+                            Tomato Early Blight
+                        </h3>
+
+                        <p>
+                            Common fungal disease affecting tomato leaves.
+                        </p>
+
+                    </div>
+
+
+                    <div class="disease-box">
+
+                        <h3>
+                            Tomato Healthy
+                        </h3>
+
+                        <p>
+                            Identifies healthy tomato leaves.
+                        </p>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+         TECHNOLOGY PAGE
+    ========================= -->
+
+        <section id="technology" class="page">
+
+            <div class="info-card">
+
+                <h2>Technologies Used</h2>
+
+                <p>
+
+                    The project combines web development and machine
+                    learning technologies.
+
+                </p>
+
+
+                <div class="technology-grid">
+
+
+                    <div class="technology-box">
+
+                        <h3>Python</h3>
+
+                        <p>
+                            Used for machine learning and backend development.
+                        </p>
+
+                    </div>
+
+
+                    <div class="technology-box">
+
+                        <h3>TensorFlow</h3>
+
+                        <p>
+                            Used to build and run the CNN model.
+                        </p>
+
+                    </div>
+
+
+                    <div class="technology-box">
+
+                        <h3>FastAPI</h3>
+
+                        <p>
+                            Provides the backend prediction API.
+                        </p>
+
+                    </div>
+
+
+                    <div class="technology-box">
+
+                        <h3>HTML</h3>
+
+                        <p>
+                            Used to create the web interface.
+                        </p>
+
+                    </div>
+
+
+                    <div class="technology-box">
+
+                        <h3>CSS</h3>
+
+                        <p>
+                            Used for styling and responsive design.
+                        </p>
+
+                    </div>
+
+
+                    <div class="technology-box">
+
+                        <h3>JavaScript</h3>
+
+                        <p>
+                            Handles image upload and prediction requests.
+                        </p>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+         HOW IT WORKS PAGE
+    ========================= -->
+
+        <section id="how" class="page">
+
+            <div class="info-card">
+
+                <h2>How It Works</h2>
+
+
+                <div class="steps">
+
+
+                    <div class="step">
+
+                        <h3>1. Upload</h3>
+
+                        <p>
+                            Select an image of a plant leaf.
+                        </p>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <h3>2. Processing</h3>
+
+                        <p>
+                            The image is resized to the required
+                            model input size.
+                        </p>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <h3>3. AI Prediction</h3>
+
+                        <p>
+                            The trained CNN model analyzes the leaf image.
+                        </p>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <h3>4. Classification</h3>
+
+                        <p>
+                            The model selects the most likely class.
+                        </p>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <h3>5. Result</h3>
+
+                        <p>
+                            The system displays the predicted disease,
+                            confidence and plant-care information.
+                        </p>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </div>
+
+
+    <!-- =========================
+     FOOTER
+========================= -->
+
+    <footer>
+
+        Plant Disease Detection | BSc Computer Science Project
+
+    </footer>
+
+
+    <script>
+
+
+        /* =========================
+           NAVIGATION
+        ========================= */
+
+        function showPage(pageId, clickedButton) {
+
+            const pages =
+                document.querySelectorAll(".page");
+
+            const buttons =
+                document.querySelectorAll(".nav-button");
+
+
+            pages.forEach(function (page) {
+
+                page.classList.remove("active");
+
+            });
+
+
+            buttons.forEach(function (button) {
+
+                button.classList.remove("active");
+
+            });
+
+
+            document
+                .getElementById(pageId)
+                .classList.add("active");
+
+
+            clickedButton.classList.add("active");
+
+        }
+
+
+        /* =========================
+           IMAGE PREVIEW
+        ========================= */
+
+        function previewImage() {
+
+            const fileInput =
+                document.getElementById("imageInput");
+
+            const preview =
+                document.getElementById("preview");
+
+
+            if (fileInput.files.length > 0) {
+
+                const file =
+                    fileInput.files[0];
+
+                preview.src =
+                    URL.createObjectURL(file);
+
+                preview.style.display =
+                    "block";
+
+            }
+
+        }
+
+
+        /* =========================
+           DISEASE DETECTION
+        ========================= */
+
+        async function detectDisease() {
+
+            const fileInput =
+                document.getElementById("imageInput");
+
+            const result =
+                document.getElementById("result");
+
+
+            if (!fileInput.files.length) {
+
+                result.innerHTML =
+                    "<p>Please select a plant leaf image first.</p>";
+
+                return;
+
+            }
+
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                "file",
+                fileInput.files[0]
+            );
+
+
+            result.innerHTML =
+                "<p>Analyzing image...</p>";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/predict",
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (data.error) {
+
+                    result.innerHTML =
+                        `<p>${data.error}</p>`;
+
+                    return;
+
+                }
+
+
+                result.innerHTML = `
+
+            <div class="result-card">
+
+                <h3>Detection Result</h3>
+
+                <p>
+
+                    <strong>Disease:</strong>
+                    ${data.disease}
+
+                </p>
+
+
+                <p class="confidence-text">
+
+                    Confidence:
+                    ${data.confidence}%
+
+                </p>
+
+
+                <div class="confidence-bar">
+
+                    <div
+                        class="confidence-fill"
+                        style="width: ${data.confidence}%"
+                    ></div>
+
+                </div>
+
+
+                <p>
+
+                    <strong>Description:</strong>
+                    ${data.description}
+
+                </p>
+
+
+                <p>
+
+                    <strong>Symptoms:</strong>
+                    ${data.symptoms}
+
+                </p>
+
+
+                <p>
+
+                    <strong>Prevention:</strong>
+                    ${data.prevention}
+
+                </p>
+
+
+                <p>
+
+                    <strong>Treatment:</strong>
+                    ${data.treatment}
+
+                </p>
+
+            </div>
+
+        `;
+
+            }
+
+
+            catch (error) {
+
+                result.innerHTML =
+                    "<p>Unable to connect to the prediction server.</p>";
+
+            }
+
+        }
+
+
+        /* =========================
+           RESET
+        ========================= */
+
+        function resetDetection() {
+
+            document
+                .getElementById("imageInput")
+                .value = "";
+
+
+            document
+                .getElementById("preview")
+                .style.display = "none";
+
+
+            document
+                .getElementById("preview")
+                .src = "";
+
+
+            document
+                .getElementById("result")
+                .innerHTML = "";
+
+        }
+
+    </script>
+
+
+</body>
+
+</html>
